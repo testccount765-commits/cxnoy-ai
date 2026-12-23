@@ -1,11 +1,14 @@
+
 import express from "express";
 import dotenv from "dotenv";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 dotenv.config();
+
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 app.use(express.json({ limit: "40kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -22,44 +25,78 @@ Mention where each Script, LocalScript, or ModuleScript belongs in Studio.`;
 
 app.post("/api/chat", async (req, res) => {
   try {
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(500).json({ error: "Add your OpenAI API key to the .env file, then restart CXNOY AI." });
+    if (!process.env.GROQ_API_KEY) {
+      return res.status(500).json({
+        error: "Groq API key is missing. Add GROQ_API_KEY in Render Environment."
+      });
     }
-    const messages = Array.isArray(req.body.messages) ? req.body.messages : [];
-    const safeMessages = messages.slice(-16).filter(m =>
-      m && (m.role === "user" || m.role === "assistant") &&
-      typeof m.content === "string"
-    ).map(m => ({ role: m.role, content: m.content.slice(0, 8000) }));
 
-    if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") {
+    const messages = Array.isArray(req.body.messages)
+      ? req.body.messages
+      : [];
+
+    const safeMessages = messages
+      .slice(-16)
+      .filter(m =>
+        m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string"
+      )
+      .map(m => ({
+        role: m.role,
+        content: m.content.slice(0, 8000)
+      }));
+
+    if (
+      !safeMessages.length ||
+      safeMessages[safeMessages.length - 1].role !== "user"
+    ) {
       return res.status(400).json({ error: "Send a message first." });
     }
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-6.3-astra",
-        instructions: SYSTEM_PROMPT,
-        input: safeMessages,
-        max_output_tokens: 1800
-      })
-    });
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/responses",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.GROQ_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
+          instructions: SYSTEM_PROMPT,
+          input: safeMessages,
+          max_output_tokens: 1800
+        })
+      }
+    );
 
     const data = await response.json();
+
     if (!response.ok) {
+      console.error("Groq API error:", data);
+
       return res.status(response.status).json({
-        error: data?.error?.message || "The AI request failed. Check your API key and model setting."
+        error: data?.error?.message ||
+          "The AI request failed. Check your Groq API key and model."
       });
     }
-    res.json({ reply: data.output_text || "I couldn't produce a text response. Try again." });
+
+    res.json({
+      reply: data.output_text || "I couldn't produce a text response. Try again."
+    });
+
   } catch (err) {
-    res.status(500).json({ error: "Server error. Make sure your internet connection is working." });
+    console.error("Server error:", err);
+
+    res.status(500).json({
+      error: "Server error. Please try again."
+    });
   }
 });
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log(`CXNOY AI is running at http://localhost:${port}`));
+
+app.listen(port, () => {
+  console.log(`CXNOY AI is running on port ${port}`);
+});
