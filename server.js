@@ -1,0 +1,65 @@
+import express from "express";
+import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+dotenv.config();
+const app = express();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use(express.json({ limit: "40kb" }));
+app.use(express.static(path.join(__dirname, "public")));
+
+const SYSTEM_PROMPT = `You are CXNOY AI, a skilled Roblox Studio and Luau development assistant.
+Be friendly, practical, concise, and technically accurate. Help users write, explain,
+debug, and improve Luau scripts for Roblox Studio projects they own or are authorized
+to develop. You can create user interfaces, menus, admin systems for owned games,
+game mechanics, data stores, NPCs, effects, and testing utilities.
+Do not provide exploit executor scripts, cheats for public games, anti-cheat bypasses,
+unauthorized access, credential theft, or code intended to disrupt other players.
+When a request crosses that line, briefly say what you cannot help with and offer
+a legitimate Roblox Studio alternative. Prefer complete, clearly commented code.
+Mention where each Script, LocalScript, or ModuleScript belongs in Studio.`;
+
+app.post("/api/chat", async (req, res) => {
+  try {
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(500).json({ error: "Add your OpenAI API key to the .env file, then restart CXNOY AI." });
+    }
+    const messages = Array.isArray(req.body.messages) ? req.body.messages : [];
+    const safeMessages = messages.slice(-16).filter(m =>
+      m && (m.role === "user" || m.role === "assistant") &&
+      typeof m.content === "string"
+    ).map(m => ({ role: m.role, content: m.content.slice(0, 8000) }));
+
+    if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") {
+      return res.status(400).json({ error: "Send a message first." });
+    }
+
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: process.env.OPENAI_MODEL || "gpt-6.3-astra",
+        instructions: SYSTEM_PROMPT,
+        input: safeMessages,
+        max_output_tokens: 1800
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: data?.error?.message || "The AI request failed. Check your API key and model setting."
+      });
+    }
+    res.json({ reply: data.output_text || "I couldn't produce a text response. Try again." });
+  } catch (err) {
+    res.status(500).json({ error: "Server error. Make sure your internet connection is working." });
+  }
+});
+
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log(`CXNOY AI is running at http://localhost:${port}`));
