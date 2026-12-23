@@ -48,14 +48,14 @@ app.post("/api/chat", async (req, res) => {
       }));
 
     if (
-      !safeMessages.length ||
+      safeMessages.length === 0 ||
       safeMessages[safeMessages.length - 1].role !== "user"
     ) {
       return res.status(400).json({ error: "Send a message first." });
     }
 
     const response = await fetch(
-      "https://api.groq.com/openai/v1/responses",
+      "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -64,9 +64,11 @@ app.post("/api/chat", async (req, res) => {
         },
         body: JSON.stringify({
           model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
-          instructions: SYSTEM_PROMPT,
-          input: safeMessages,
-          max_output_tokens: 1800
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            ...safeMessages
+          ],
+          max_tokens: 1800
         })
       }
     );
@@ -77,14 +79,21 @@ app.post("/api/chat", async (req, res) => {
       console.error("Groq API error:", data);
 
       return res.status(response.status).json({
-        error: data?.error?.message ||
-          "The AI request failed. Check your Groq API key and model."
+        error: data?.error?.message || "Groq request failed."
       });
     }
 
-    res.json({
-      reply: data.output_text || "I couldn't produce a text response. Try again."
-    });
+    const reply = data?.choices?.[0]?.message?.content;
+
+    if (typeof reply !== "string" || !reply.trim()) {
+      console.error("Unexpected Groq response:", data);
+
+      return res.status(502).json({
+        error: "Groq returned an empty response. Please try again."
+      });
+    }
+
+    res.json({ reply });
 
   } catch (err) {
     console.error("Server error:", err);
