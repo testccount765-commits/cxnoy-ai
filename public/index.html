@@ -1,110 +1,746 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090713">
-  <title>CXNOY AI — Roblox Studio Assistant</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:dark;--bg:#090713;--panel:#100d1d;--panel2:#171128;--line:#2a2042;--purple:#a879ff;--pink:#ec75db;--text:#f5f0ff;--muted:#a49ab8}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#35205c 0,transparent 38%),var(--bg);color:var(--text);font-family:"Space Grotesk",sans-serif;min-height:100vh}
-    .shell{max-width:1120px;margin:auto;padding:26px 22px;display:grid;grid-template-columns:245px 1fr;gap:18px;min-height:100vh}
-    aside,.main{background:rgba(16,13,29,.88);border:1px solid var(--line);border-radius:20px;box-shadow:0 20px 80px #0005}
-    aside{padding:22px 16px;display:flex;flex-direction:column;gap:22px}
-    .brand{display:flex;align-items:center;gap:11px;padding:4px 5px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#9c65ff,#e76bd8);display:grid;place-items:center;font-weight:700;color:white;box-shadow:0 0 28px #a879ff55}
-    .brand strong{letter-spacing:1.8px;font-size:15px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-    .side-label{font:10px "DM Mono",monospace;color:#817694;letter-spacing:1.5px;padding:0 8px}
-    .nav{display:grid;gap:7px}.nav button,.prompt{border:1px solid transparent;background:transparent;color:#c9bfd9;text-align:left;padding:11px 12px;border-radius:11px;font:500 13px "Space Grotesk";cursor:pointer}
-    .nav button:hover,.nav button.active{background:#24183a;border-color:#49316d;color:white}
-    .tip{margin-top:auto;padding:14px;border:1px solid #3b2b57;border-radius:14px;background:linear-gradient(145deg,#211638,#151020);font-size:12px;color:var(--muted);line-height:1.6}
-    .tip b{color:#e5d7ff;display:block;margin-bottom:5px}
-    .main{display:flex;flex-direction:column;min-height:calc(100vh - 52px);overflow:hidden}
-    header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-    header h1{font-size:17px;margin:0;font-weight:600}header p{margin:4px 0 0;color:var(--muted);font-size:12px}
-    .status{font:11px "DM Mono";color:#9fe8c2;background:#173327;border:1px solid #28543e;border-radius:30px;padding:7px 10px}
-    #chat{padding:24px;display:flex;flex-direction:column;gap:18px;flex:1;overflow:auto;max-height:calc(100vh - 220px)}
-    .welcome{margin:auto;max-width:570px;text-align:center;padding:28px 12px}.orb{width:70px;height:70px;border-radius:24px;margin:0 auto 20px;background:linear-gradient(135deg,#8e5cf4,#e46bd7);display:grid;place-items:center;font-size:30px;box-shadow:0 0 55px #a879ff55}
-    .welcome h2{font-size:28px;margin:0 0 9px}.welcome p{color:var(--muted);line-height:1.65;margin:0 auto 22px;max-width:460px;font-size:14px}
-    .prompts{display:grid;grid-template-columns:1fr 1fr;gap:9px;text-align:left}.prompt{background:#171226;border-color:#302345;line-height:1.45}.prompt:hover{border-color:#9a6bea;background:#211735;color:white}
-    .msg{display:flex;gap:12px;max-width:850px;align-items:flex-start}.msg.user{align-self:flex-end;flex-direction:row-reverse}.avatar{flex:0 0 31px;height:31px;border-radius:10px;background:#2c1d47;display:grid;place-items:center;color:#d9c2ff;font-size:12px;font-weight:700}.user .avatar{background:#432650;color:#ffd7f7}
-    .bubble{padding:12px 15px;border-radius:14px;background:#171226;border:1px solid #302345;line-height:1.65;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}.user .bubble{background:#2a1b3b;border-color:#55366f}
-    .bubble pre{white-space:pre;overflow:auto;background:#090711;padding:13px;border-radius:9px;border:1px solid #34254a;font:12px/1.6 "DM Mono",monospace}.bubble code{font-family:"DM Mono",monospace;color:#e3c7ff}.bubble pre code{color:#e8ddff}
-    .composer{padding:16px 20px 20px;border-top:1px solid var(--line)}.input-wrap{display:flex;gap:10px;background:#0c0915;border:1px solid #3b2b55;border-radius:14px;padding:9px;align-items:flex-end}
-    textarea{flex:1;resize:none;min-height:42px;max-height:140px;border:0;outline:0;background:transparent;color:white;font:13px/1.5 "Space Grotesk";padding:10px}
-    .send{border:0;border-radius:10px;background:linear-gradient(135deg,#9660f5,#dc68d6);color:white;font-weight:700;padding:12px 17px;cursor:pointer}.send:disabled{opacity:.45;cursor:wait}
-    .foot{text-align:center;color:#776d89;font-size:10px;margin-top:9px}
-    @media(max-width:760px){.shell{display:block;padding:10px}.shell aside{display:none}.main{min-height:calc(100vh - 20px)}header{padding:16px}#chat{padding:16px;max-height:calc(100vh - 205px)}.welcome h2{font-size:23px}.prompts{grid-template-columns:1fr}.status{font-size:9px}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090611">
+<title>CXNOY AI — Roblox Development Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090611;
+  --panel:#100c1b;
+  --panel2:#171126;
+  --line:rgba(177,128,255,.15);
+  --purple:#a66cff;
+  --pink:#ed70d8;
+  --text:#f7f2ff;
+  --muted:#9389a9;
+  --green:#75e6ae;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% -20%,#49246b 0,transparent 42%),
+    radial-gradient(ellipse at 100% 80%,#241044 0,transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:"Space Grotesk",sans-serif;
+}
+button,textarea {font:inherit}
+button {cursor:pointer}
+.app {
+  max-width:1500px;
+  min-height:100vh;
+  margin:auto;
+  padding:18px;
+  display:grid;
+  grid-template-columns:260px minmax(0,1fr);
+  gap:16px;
+}
+.sidebar,.workspace {
+  background:rgba(16,12,27,.88);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:0 24px 90px #0007;
+  backdrop-filter:blur(20px);
+}
+.sidebar {
+  padding:22px 15px;
+  display:flex;
+  flex-direction:column;
+  gap:25px;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:3px 5px;
+}
+.logo {
+  width:45px;
+  height:45px;
+  display:grid;
+  place-items:center;
+  border-radius:15px;
+  background:linear-gradient(135deg,#a46aff,#ec68d6);
+  color:white;
+  font-size:23px;
+  font-weight:700;
+  box-shadow:0 0 32px #a66cff55;
+}
+.brand-name {font-weight:700;letter-spacing:2px;font-size:15px}
+.brand-sub {font:9px "DM Mono";color:var(--muted);letter-spacing:1.4px;margin-top:5px}
+.section-label {
+  padding:0 9px;
+  color:#786b91;
+  font:10px "DM Mono";
+  letter-spacing:1.7px;
+  margin-bottom:9px;
+}
+.nav {display:grid;gap:7px}
+.nav button {
+  border:1px solid transparent;
+  border-radius:12px;
+  background:transparent;
+  color:#bcb1cf;
+  text-align:left;
+  padding:12px 13px;
+  font-size:13px;
+  transition:.2s;
+}
+.nav button:hover,.nav button.active {
+  color:white;
+  background:linear-gradient(100deg,#382151,#21152f);
+  border-color:#67418e;
+  box-shadow:inset 3px 0 var(--purple);
+}
+.nav .combat {
+  background:linear-gradient(110deg,#30153d,#20142e);
+  border-color:#74427d;
+  color:#f2c5ff;
+}
+.nav .combat.active {box-shadow:inset 3px 0 var(--pink),0 0 20px #e76bd822}
+.nav-icon {display:inline-block;width:25px;color:#d0a9ff}
+.sidebar-bottom {margin-top:auto}
+.plan-card {
+  padding:15px;
+  border-radius:15px;
+  border:1px solid #49305e;
+  background:linear-gradient(145deg,#27183c,#151020);
+}
+.plan-card strong {font-size:12px;display:block;margin-bottom:6px}
+.plan-card p {font-size:11px;color:var(--muted);line-height:1.6;margin:0}
+.plan-line {height:3px;background:#38274c;border-radius:5px;margin-top:13px;overflow:hidden}
+.plan-line span {display:block;width:75%;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink))}
+.workspace {
+  min-width:0;
+  min-height:calc(100vh - 36px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.topbar {
+  min-height:76px;
+  padding:16px 25px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.top-title {font-size:15px;font-weight:600}
+.top-sub {font-size:11px;color:var(--muted);margin-top:4px}
+.top-actions {display:flex;align-items:center;gap:10px}
+.online {
+  padding:7px 11px;
+  border:1px solid #28543e;
+  border-radius:30px;
+  background:#14291f;
+  color:var(--green);
+  font:10px "DM Mono";
+}
+.new-chat {
+  border:1px solid #49325f;
+  color:#e5d3ff;
+  background:#20152f;
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:11px;
+}
+.new-chat:hover {background:#342047}
+.chat {
+  flex:1;
+  min-height:400px;
+  overflow-y:auto;
+  padding:28px clamp(15px,4vw,55px);
+  display:flex;
+  flex-direction:column;
+  gap:19px;
+}
+.welcome {
+  width:100%;
+  max-width:760px;
+  margin:auto;
+  padding:30px 0;
+  text-align:center;
+}
+.hero-logo {
+  width:78px;
+  height:78px;
+  margin:0 auto 22px;
+  border-radius:25px;
+  display:grid;
+  place-items:center;
+  font-size:36px;
+  font-weight:700;
+  background:linear-gradient(135deg,#985cf3,#e86bd5);
+  box-shadow:0 0 70px #a66cff55,0 0 120px #e76bd522;
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float {50%{transform:translateY(-7px)}}
+.eyebrow {
+  color:#d3aaff;
+  font:10px "DM Mono";
+  letter-spacing:3px;
+  margin-bottom:13px;
+}
+.welcome h1 {
+  font-size:clamp(30px,5vw,48px);
+  letter-spacing:-2px;
+  line-height:1.1;
+  margin:0;
+}
+.gradient-text {
+  background:linear-gradient(90deg,#b88bff,#ed83df);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.welcome-desc {
+  max-width:520px;
+  margin:15px auto 28px;
+  color:var(--muted);
+  line-height:1.8;
+  font-size:13px;
+}
+.mode-heading {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#a99bbd;
+  font:10px "DM Mono";
+  letter-spacing:1.6px;
+  text-align:left;
+  margin-bottom:12px;
+}
+.mode-heading:after {content:"";height:1px;background:var(--line);flex:1}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  text-align:left;
+}
+.prompt-card {
+  min-height:100px;
+  padding:16px;
+  border:1px solid #302342;
+  border-radius:15px;
+  background:linear-gradient(145deg,#1a1329,#110d1c);
+  color:white;
+  text-align:left;
+  transition:.2s;
+}
+.prompt-card:hover {
+  transform:translateY(-3px);
+  border-color:#9562d0;
+  background:linear-gradient(145deg,#28193e,#171024);
+  box-shadow:0 10px 30px #0004;
+}
+.prompt-card .card-icon {
+  font-size:19px;
+  margin-bottom:10px;
+  display:block;
+}
+.prompt-card strong {font-size:12px;display:block}
+.prompt-card small {display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.5}
+.prompt-card.combat-card {
+  border-color:#673b70;
+  background:linear-gradient(145deg,#30183c,#1a1024);
+}
+.prompt-card.combat-card:hover {border-color:#e27ce7;box-shadow:0 10px 35px #a343a522}
+.msg {
+  display:flex;
+  gap:11px;
+  max-width:900px;
+  align-items:flex-start;
+}
+.msg.user {align-self:flex-end;flex-direction:row-reverse}
+.avatar {
+  flex:0 0 34px;
+  height:34px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#6e48aa,#a66cff);
+  font-weight:700;
+  font-size:12px;
+}
+.user .avatar {background:linear-gradient(135deg,#773d75,#d36cc8)}
+.bubble {
+  padding:14px 17px;
+  border-radius:15px;
+  border:1px solid #352747;
+  background:#191326;
+  font-size:13px;
+  line-height:1.75;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  max-width:100%;
+}
+.user .bubble {background:#2b1b39;border-color:#58376d}
+.bubble pre {
+  white-space:pre;
+  overflow:auto;
+  padding:15px;
+  background:#090711;
+  border:1px solid #3c2a51;
+  border-radius:10px;
+  font:12px/1.7 "DM Mono",monospace;
+}
+.bubble code {font-family:"DM Mono",monospace;color:#e0bdff}
+.bubble pre code {color:#e9ddff}
+.composer {
+  padding:17px clamp(14px,4vw,50px) 20px;
+  border-top:1px solid var(--line);
+  background:linear-gradient(0deg,#0d0917,#100c1b);
+}
+.mode-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font:10px "DM Mono";
+  letter-spacing:1px;
+  color:#c5a6ff;
+  margin:0 0 10px 5px;
+}
+.mode-dot {width:6px;height:6px;border-radius:50%;background:var(--purple);box-shadow:0 0 9px var(--purple)}
+.input-wrap {
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  padding:9px;
+  border:1px solid #49345f;
+  border-radius:16px;
+  background:#0b0813;
+  box-shadow:0 0 30px #0003;
+  transition:.2s;
+}
+.input-wrap:focus-within {border-color:#a16be4;box-shadow:0 0 25px #a66cff18}
+textarea {
+  flex:1;
+  min-width:0;
+  min-height:43px;
+  max-height:150px;
+  resize:none;
+  outline:none;
+  border:0;
+  background:transparent;
+  color:white;
+  padding:12px;
+  font-size:13px;
+  line-height:1.5;
+}
+textarea::placeholder {color:#716780}
+.send {
+  border:0;
+  border-radius:11px;
+  padding:13px 18px;
+  background:linear-gradient(120deg,#995df2,#dc68d8);
+  color:white;
+  font-size:12px;
+  font-weight:700;
+  box-shadow:0 5px 22px #a66cff33;
+  transition:.2s;
+}
+.send:hover {filter:brightness(1.15);transform:translateY(-1px)}
+.send:disabled {opacity:.5;cursor:wait}
+.footer {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin:10px 4px 0;
+  color:#776d89;
+  font:9px "DM Mono";
+}
+.mobile-brand {display:none}
+@media(max-width:850px) {
+  .app {grid-template-columns:205px minmax(0,1fr);padding:10px;gap:10px}
+  .sidebar {padding:17px 10px}
+  .workspace {min-height:calc(100vh - 20px)}
+}
+@media(max-width:650px) {
+  .app {display:block;padding:7px}
+  .sidebar {display:none}
+  .workspace {min-height:calc(100vh - 14px);border-radius:17px}
+  .topbar {padding:14px 15px}
+  .mobile-brand {display:flex;align-items:center;gap:8px}
+  .mobile-brand .logo {width:34px;height:34px;border-radius:11px;font-size:18px}
+  .top-title {font-size:13px}
+  .top-sub {font-size:10px}
+  .online {font-size:9px;padding:6px 8px}
+  .new-chat {padding:8px;font-size:10px}
+  .chat {padding:17px 12px;min-height:350px}
+  .welcome {padding:25px 0}
+  .welcome h1 {font-size:33px}
+  .welcome-desc {font-size:12px}
+  .cards {grid-template-columns:1fr 1fr;gap:8px}
+  .prompt-card {padding:12px;min-height:105px}
+  .prompt-card strong {font-size:11px}
+  .prompt-card small {font-size:9px}
+  .composer {padding:12px}
+  .send {padding:12px}
+  .footer {font-size:8px}
+}
+@media(max-width:390px) {
+  .cards {grid-template-columns:1fr}
+}
+</style>
 </head>
+
 <body>
-<div class="shell">
-  <aside>
-    <div class="brand"><div class="logo">C</div><div><strong>CXNOY AI</strong><small>ROBLOX DEV ASSISTANT</small></div></div>
-    <div class="side-label">WORKSPACE</div>
-    <div class="nav">
-      <button class="active" type="button">✦ &nbsp; AI Chat</button>
-      <button type="button" data-prompt="Create a clean, modern Roblox Studio settings GUI in Luau. Explain where to put each script.">▣ &nbsp; GUI Builder</button>
-      <button type="button" data-prompt="Help me debug this Luau script. Ask me to paste the code and the exact Output error.">⌘ &nbsp; Debug Scripts</button>
-      <button type="button" data-prompt="Teach me a useful Roblox Luau concept with a short example.">◇ &nbsp; Learn Luau</button>
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">C</div>
+    <div>
+      <div class="brand-name">CXNOY AI</div>
+      <div class="brand-sub">ROBLOX DEVELOPMENT</div>
     </div>
-    <div class="tip"><b>✧ Development mode</b>Built for Roblox Studio projects you own or have permission to edit. Keep your API key private in the server's .env file.</div>
-  </aside>
-  <section class="main">
-    <header><div><h1>AI Workspace</h1><p>Your Roblox Studio coding companion</p></div><div class="status">● ONLINE UI</div></header>
-    <div id="chat">
-      <div class="welcome" id="welcome">
-        <div class="orb">✦</div><h2>What are we building?</h2>
-        <p>I'm CXNOY AI. I can write Luau, fix Studio errors, build interfaces and explain how to add scripts to your game.</p>
-        <div class="prompts">
-          <button class="prompt" data-prompt="Build a sleek animated Roblox loading screen in Luau. Include setup instructions.">✦ Make a loading screen</button>
-          <button class="prompt" data-prompt="Create a responsive Roblox settings menu GUI with toggles and sliders for my own game.">▣ Create a GUI</button>
-          <button class="prompt" data-prompt="Explain how RemoteEvents work in Roblox with a secure server/client example.">⌘ Explain RemoteEvents</button>
-          <button class="prompt" data-prompt="Help me fix a Roblox Studio script error. What information do you need?">⚡ Fix a script error</button>
-        </div>
+  </div>
+
+  <div>
+    <div class="section-label">WORKSPACE</div>
+    <div class="nav">
+      <button class="active" id="chatMode" type="button">
+        <span class="nav-icon">✦</span> AI Assistant
+      </button>
+      <button type="button" data-prompt="Build a professional Roblox Studio interface in Luau. Include complete scripts and setup instructions.">
+        <span class="nav-icon">▣</span> GUI Builder
+      </button>
+      <button type="button" data-prompt="Help me debug my Roblox Studio Luau script. Ask for my code and Output errors if needed.">
+        <span class="nav-icon">⌘</span> Script Debugger
+      </button>
+      <button type="button" data-prompt="Teach me an advanced Roblox Luau concept with a practical example.">
+        <span class="nav-icon">◇</span> Learn Luau
+      </button>
+      <button class="combat" id="combatMode" type="button">
+        <span class="nav-icon">🎯</span> Combat Lab
+      </button>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">YOUR PROJECTS</div>
+    <div class="nav">
+      <button type="button" data-prompt="Help me plan a new Roblox game. Ask what kind of game I want to build.">
+        <span class="nav-icon">◈</span> Game Ideas
+      </button>
+      <button type="button" data-prompt="Help me create secure Roblox DataStore saving and loading for my own game.">
+        <span class="nav-icon">▤</span> Data Systems
+      </button>
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="plan-card">
+      <strong>✧ CXNOY DEVELOPMENT</strong>
+      <p>Your creative Roblox Studio companion. Build, experiment and improve your games.</p>
+      <div class="plan-line"><span></span></div>
+    </div>
+  </div>
+</aside>
+
+<main class="workspace">
+  <header class="topbar">
+    <div class="mobile-brand">
+      <div class="logo">C</div>
+      <div>
+        <div class="top-title">CXNOY AI</div>
+        <div class="top-sub">Roblox development studio</div>
       </div>
     </div>
-    <div class="composer">
-      <div class="input-wrap"><textarea id="prompt" rows="1" placeholder="Ask CXNOY AI to write or fix a Luau script..."></textarea><button class="send" id="send">SEND ↗</button></div>
-      <div class="foot">AI can make mistakes. Test scripts in Roblox Studio before publishing.</div>
+    <div class="desktop-heading">
+      <div class="top-title" id="pageTitle">AI Workspace</div>
+      <div class="top-sub" id="pageSubtitle">Your ideas. Your code. Your Roblox world.</div>
+    </div>
+    <div class="top-actions">
+      <div class="online">● WORKSPACE READY</div>
+      <button class="new-chat" id="newChat" type="button">＋ New chat</button>
+    </div>
+  </header>
+
+  <section class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <div class="hero-logo">C</div>
+      <div class="eyebrow">YOUR ROBLOX DEVELOPMENT PARTNER</div>
+      <h1>Make something <span class="gradient-text">amazing.</span></h1>
+      <p class="welcome-desc">
+        Welcome to CXNOY AI. Create scripts, build interfaces,
+        solve bugs and bring your Roblox game ideas to life.
+      </p>
+
+      <div class="mode-heading">CHOOSE YOUR NEXT PROJECT</div>
+
+      <div class="cards">
+        <button class="prompt-card" type="button"
+          data-prompt="Create a beautiful animated Roblox loading screen in Luau. Give me the complete code and explain where to put it.">
+          <span class="card-icon">✦</span>
+          <strong>Loading Screen</strong>
+          <small>Build a stunning game intro</small>
+        </button>
+
+        <button class="prompt-card" type="button"
+          data-prompt="Create a premium Roblox settings GUI with working toggles and sliders for my own game. Include all scripts and setup instructions.">
+          <span class="card-icon">▣</span>
+          <strong>GUI Builder</strong>
+          <small>Create menus and interfaces</small>
+        </button>
+
+        <button class="prompt-card" type="button"
+          data-prompt="Help me debug a Roblox Studio script. Explain how to find and fix errors.">
+          <span class="card-icon">⌘</span>
+          <strong>Fix My Script</strong>
+          <small>Find bugs and improve code</small>
+        </button>
+
+        <button class="prompt-card combat-card" type="button"
+          data-prompt="Enter Advanced Combat Lab. Help me build combat systems for my own Roblox game, including legitimate aim assist, target locking, NPC targeting, enemy highlighting, weapon recoil and hit detection. Give complete Luau code and setup instructions.">
+          <span class="card-icon">🎯</span>
+          <strong>Advanced Combat Lab</strong>
+          <small>Targeting, weapons and combat systems</small>
+        </button>
+      </div>
     </div>
   </section>
+
+  <footer class="composer">
+    <div class="mode-pill">
+      <span class="mode-dot" id="modeDot"></span>
+      <span id="modeLabel">STANDARD DEVELOPMENT MODE</span>
+    </div>
+    <div class="input-wrap">
+      <textarea id="prompt" rows="1"
+        placeholder="Tell CXNOY AI what you want to build..."></textarea>
+      <button class="send" id="send" type="button">SEND ↗</button>
+    </div>
+    <div class="footer">
+      <span>POWERED BY CXNOY AI</span>
+      <span>TEST YOUR SCRIPTS BEFORE PUBLISHING</span>
+    </div>
+  </footer>
+</main>
 </div>
+
 <script>
-const chat=document.querySelector("#chat"),input=document.querySelector("#prompt"),send=document.querySelector("#send");
-let history=[];
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function format(s){
-  let t=escapeHtml(s);
-  t=t.replace(/```(?:lua|luau)?\s*([\s\S]*?)```/gi,(_,c)=>'<pre><code>'+c.trim()+'</code></pre>');
-  t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
-  t=t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+const chat = document.querySelector("#chat");
+const input = document.querySelector("#prompt");
+const send = document.querySelector("#send");
+const modeLabel = document.querySelector("#modeLabel");
+const modeDot = document.querySelector("#modeDot");
+const pageTitle = document.querySelector("#pageTitle");
+const pageSubtitle = document.querySelector("#pageSubtitle");
+
+let history = [];
+let activeMode = "standard";
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function format(s) {
+  let t = escapeHtml(s);
+  t = t.replace(/```(?:lua|luau)?\s*([\s\S]*?)```/gi,
+    (_, c) => "<pre><code>" + c.trim() + "</code></pre>");
+  t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+  t = t.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
   return t;
 }
-function addMessage(role,text){
+
+function addMessage(role, text) {
   document.querySelector("#welcome")?.remove();
-  const el=document.createElement("div");el.className="msg "+(role==="user"?"user":"");
-  el.innerHTML=`<div class="avatar">${role==="user"?"YOU":"C"}</div><div class="bubble">${format(text)}</div>`;
-  chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el;
+
+  const el = document.createElement("div");
+  el.className = "msg " + (role === "user" ? "user" : "");
+
+  el.innerHTML =
+    '<div class="avatar">' +
+    (role === "user" ? "YOU" : "C") +
+    '</div><div class="bubble">' + format(text) + '</div>';
+
+  chat.appendChild(el);
+  chat.scrollTop = chat.scrollHeight;
+  return el;
 }
-async function ask(value){
-  const text=value.trim();if(!text||send.disabled)return;
-  addMessage("user",text);history.push({role:"user",content:text});input.value="";input.style.height="auto";send.disabled=true;send.textContent="...";
-  const waiting=addMessage("assistant","Thinking…");
-  try{
-    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});
-    const data=await r.json();if(!r.ok)throw new Error(data.error||"Request failed");
-    waiting.querySelector(".bubble").innerHTML=format(data.reply);
-    history.push({role:"assistant",content:data.reply});
-  }catch(e){waiting.querySelector(".bubble").textContent=e.message;}
-  finally{send.disabled=false;send.textContent="SEND ↗";input.focus();chat.scrollTop=chat.scrollHeight;}
+
+function setMode(mode) {
+  activeMode = mode;
+
+  document.querySelector("#chatMode").classList.toggle(
+    "active", mode === "standard"
+  );
+  document.querySelector("#combatMode").classList.toggle(
+    "active", mode === "combat"
+  );
+
+  if (mode === "combat") {
+    modeLabel.textContent = "ADVANCED COMBAT DEVELOPMENT MODE";
+    modeDot.style.background = "#ed70d8";
+    modeDot.style.boxShadow = "0 0 10px #ed70d8";
+    pageTitle.textContent = "Advanced Combat Lab";
+    pageSubtitle.textContent = "Build combat mechanics for your own Roblox games.";
+    input.placeholder = "Describe your combat system...";
+  } else {
+    modeLabel.textContent = "STANDARD DEVELOPMENT MODE";
+    modeDot.style.background = "#a66cff";
+    modeDot.style.boxShadow = "0 0 10px #a66cff";
+    pageTitle.textContent = "AI Workspace";
+    pageSubtitle.textContent = "Your ideas. Your code. Your Roblox world.";
+    input.placeholder = "Tell CXNOY AI what you want to build...";
+  }
 }
-send.addEventListener("click",()=>ask(input.value));
-input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask(input.value);}});
-input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,140)+"px";});
-document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{input.value=b.dataset.prompt;ask(input.value);}));
+
+async function ask(value) {
+  const text = value.trim();
+
+  if (!text || send.disabled) return;
+
+  let requestText = text;
+
+  if (activeMode === "combat") {
+    requestText =
+      "[ADVANCED COMBAT DEVELOPMENT MODE: Help develop legitimate combat " +
+      "mechanics for a Roblox game the user owns or is authorized to edit. " +
+      "This can include aim assist, target locking, NPC targeting, enemy " +
+      "highlighting, weapons, recoil and hit detection. Do not provide " +
+      "executor cheats, public-game exploits or anti-cheat bypasses.]\n\n" +
+      text;
+  }
+
+  addMessage("user", text);
+  history.push({ role: "user", content: requestText });
+
+  input.value = "";
+  input.style.height = "auto";
+  send.disabled = true;
+  send.textContent = "...";
+
+  const waiting = addMessage("assistant", "Thinking...");
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+
+    waiting.querySelector(".bubble").innerHTML = format(data.reply);
+    history.push({ role: "assistant", content: data.reply });
+
+  } catch (error) {
+    waiting.querySelector(".bubble").textContent =
+      "Something went wrong: " + error.message;
+  } finally {
+    send.disabled = false;
+    send.textContent = "SEND ↗";
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+send.addEventListener("click", () => ask(input.value));
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    ask(input.value);
+  }
+});
+
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 150) + "px";
+});
+
+document.querySelectorAll("[data-prompt]").forEach(button => {
+  button.addEventListener("click", () => {
+    const prompt = button.dataset.prompt;
+
+    if (button.classList.contains("combat-card")) {
+      setMode("combat");
+    }
+
+    input.value = prompt;
+    ask(prompt);
+  });
+});
+
+document.querySelector("#combatMode").addEventListener("click", () => {
+  setMode("combat");
+  input.focus();
+});
+
+document.querySelector("#chatMode").addEventListener("click", () => {
+  setMode("standard");
+  input.focus();
+});
+
+document.querySelector("#newChat").addEventListener("click", () => {
+  history = [];
+  chat.innerHTML = `
+    <div class="welcome" id="welcome">
+      <div class="hero-logo">C</div>
+      <div class="eyebrow">YOUR ROBLOX DEVELOPMENT PARTNER</div>
+      <h1>Make something <span class="gradient-text">amazing.</span></h1>
+      <p class="welcome-desc">
+        Welcome back to CXNOY AI. What are we building today?
+      </p>
+      <div class="mode-heading">START A NEW PROJECT</div>
+      <div class="cards">
+        <button class="prompt-card" data-prompt="Create a Roblox loading screen in Luau.">
+          <span class="card-icon">✦</span>
+          <strong>Loading Screen</strong>
+          <small>Build a game intro</small>
+        </button>
+        <button class="prompt-card" data-prompt="Create a Roblox GUI for my own game.">
+          <span class="card-icon">▣</span>
+          <strong>GUI Builder</strong>
+          <small>Build interfaces</small>
+        </button>
+        <button class="prompt-card" data-prompt="Help me debug my Roblox Luau script.">
+          <span class="card-icon">⌘</span>
+          <strong>Fix My Script</strong>
+          <small>Find bugs</small>
+        </button>
+        <button class="prompt-card combat-card" data-prompt="Help me build advanced combat systems for my own Roblox game, including aim assist and target locking.">
+          <span class="card-icon">🎯</span>
+          <strong>Advanced Combat Lab</strong>
+          <small>Combat development</small>
+        </button>
+      </div>
+    </div>`;
+
+  document.querySelectorAll("#chat [data-prompt]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (button.classList.contains("combat-card")) setMode("combat");
+      input.value = button.dataset.prompt;
+      ask(input.value);
+    });
+  });
+
+  chat.scrollTop = 0;
+});
+
 </script>
 </body>
 </html>
